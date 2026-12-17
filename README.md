@@ -40,6 +40,41 @@ Its `composer.json` sets `"no-api": true` on that repository and `"preferred-ins
 "source", "*": "dist"}`. Workflows outside the reusable one use
 `.github/actions/deploy-key` directly. Without the key, `private-dep-owner` and the app token still work.
 
+### Running on a self-hosted runner
+
+`tests.yml` and `static-analysis.yml` take their runner from the `RUNS_ON` variable.
+Unset — which it is everywhere until somebody sets it — they run on GitHub's hosted
+runners exactly as before, so this costs a repository nothing until it opts in.
+
+Set it on a repository or on the org to a JSON array of runner labels, and those jobs
+go to that runner instead, whose minutes are not billed:
+
+```bash
+gh variable set RUNS_ON --repo laranail/<repo> --body '["self-hosted","linux","arm64","ci-vm"]'
+```
+
+Those are [simtabi/ci-vm](https://github.com/simtabi/ci-vm)'s default labels; it keeps the
+runner in a VM and registers one per job. Unset it to go back:
+
+```bash
+gh variable delete RUNS_ON --repo laranail/<repo>
+```
+
+Three things hold whatever the variable says, and `scripts/tests/runs-on-opt-in.test.sh`
+fails the build if any stops holding:
+
+- **A fork's pull request never reaches a self-hosted runner**, because it would run a
+  stranger's code on the owner's machine. It falls back to the hosted runner rather than
+  being skipped, so the job still reports and a required check cannot hang unreported.
+- **`security.yml` and `release.yml` ignore the variable.** Every job in them handles a
+  secret, and nothing secret belongs on a self-hosted runner. So does any `tests.yml`
+  caller passing `private-dep-repository`, since that job receives a deploy key.
+- **Job names do not change.** They are the required status-check contexts on the default
+  branch; renaming one makes its check never report and blocks every merge.
+
+A self-hosted runner is arm64 Linux. A job needing another architecture or OS stays on
+the hosted runners, or is named as not run.
+
 ## License
 
 MIT — see each repository's license file.

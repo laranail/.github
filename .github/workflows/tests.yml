@@ -123,10 +123,30 @@ on:
           present and valid for everything else. Omit it and the install falls
           back to GITHUB_TOKEN, which is correct for every public-only package.
 
+# Where these jobs run. By default GitHub's hosted runners, exactly as before.
+# A caller repository (or the org) opting in by setting the RUNS_ON variable to a
+# JSON array of runner labels -- simtabi/ci-vm's are ["self-hosted","linux","arm64","ci-vm"]
+# -- sends them to that runner instead, whose minutes are not billed. Unset, every
+# expression below falls through to the hosted runner, so this changes nothing until
+# somebody opts in.
+#
+# A pull request from a FORK never reaches a self-hosted runner: it would run a
+# stranger's code on the owner's machine. Such a run falls back to the hosted runner
+# rather than being skipped, so the job still reports and a required check cannot
+# hang unreported forever.
+#
+# The job `name:` is deliberately untouched. Job names are the required status-check
+# contexts on the default branch; renaming one makes its required check never report
+# and blocks every merge.
 jobs:
   pest:
     name: PHP ${{ matrix.php }} · ${{ matrix.stability }}${{ matrix.os != 'ubuntu-latest' && format(' · {0}', matrix.os) || '' }}
-    runs-on: ${{ matrix.os }}
+    runs-on: >-
+      ${{ (vars.RUNS_ON != ''
+           && inputs.private-dep-repository == ''
+           && (github.event_name != 'pull_request'
+               || github.event.pull_request.head.repo.full_name == github.repository))
+          && fromJSON(vars.RUNS_ON) || matrix.os }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     env:
       # Whether the key is set, never the key: secrets cannot be read in a step's `if`.
