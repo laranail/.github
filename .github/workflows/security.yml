@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ inputs.php-version }}
           extensions: ${{ inputs.php-extensions }}
@@ -150,7 +150,7 @@ jobs:
         # from composer -- an error naming neither PHP nor a version, in a job called "OSV.dev scan",
         # so it reads as a scanner fault. laranail/chrono (php ^8.5) failed exactly this way against
         # a hardcoded '8.4', while callers on ^8.4.1 || ^8.5 passed and hid it.
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ inputs.php-version }}
           extensions: ${{ inputs.php-extensions }}
@@ -225,7 +225,7 @@ jobs:
         run: composer install --no-interaction --no-progress --prefer-dist
 
       - name: Run OSV-Scanner
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           # OSV-scanner v2 changed both flags:
           # - `--skip-git` removed (binary auto-ignores .git/).
