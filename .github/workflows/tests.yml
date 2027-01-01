@@ -125,7 +125,7 @@ on:
 
 # Where these jobs run. By default GitHub's hosted runners, exactly as before.
 # A caller repository (or the org) opting in by setting the RUNS_ON variable to a
-# JSON array of runner labels -- simtabi/ci-vm's are ["self-hosted","linux","arm64","ci-vm"]
+# JSON array of runner labels, such as ["self-hosted","linux","arm64"] (simtabi/probaci)
 # -- sends them to that runner instead, whose minutes are not billed. Unset, every
 # expression below falls through to the hosted runner, so this changes nothing until
 # somebody opts in.
