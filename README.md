@@ -50,11 +50,12 @@ Set it on a repository or on the org to a JSON array of runner labels, and those
 go to that runner instead, whose minutes are not billed:
 
 ```bash
-gh variable set RUNS_ON --repo laranail/<repo> --body '["self-hosted","linux","arm64","ci-vm"]'
+gh variable set RUNS_ON --repo laranail/<repo> --body '["self-hosted","linux","arm64"]'
 ```
 
-Those are [simtabi/ci-vm](https://github.com/simtabi/ci-vm)'s default labels; it keeps the
-runner in a VM and registers one per job. Unset it to go back:
+Those are the labels of a [probaci](https://github.com/simtabi/probaci/blob/main/docs/runners.md)
+pool, which runs each job in a clone of a VM. probaci serves private repositories only. Unset
+the variable to go back:
 
 ```bash
 gh variable delete RUNS_ON --repo laranail/<repo>
